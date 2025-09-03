@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crispy Bites - Menu</title>
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #fdfdfd;
+      color: #333;
+      padding-bottom: 80px; /* space for sticky checkout */
+    }
+
+    header {
+      background: linear-gradient(120deg, #ff9800, #e65100);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    header img {
+      height: 60px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(0,0,0,0.3);
+    }
+    header h1 { margin: 0; font-size: 2rem; }
+
+    .menu {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(255,152,0,0.4);
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .card:hover img { transform: scale(1.05); }
+
+    .card-body { padding: 15px; flex-grow: 1; }
+    .card-body h2 { margin: 0; font-size: 1.2rem; color: #e65100; }
+    .price {
+      background: #e65100;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 20px;
+      display: inline-block;
+      margin: 8px 0;
+      font-weight: bold;
+    }
+    select { margin: 5px 0; padding: 5px; }
+
+    .btn {
+      display: inline-block;
+      background: #ff9800;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      margin-top: 5px;
+    }
+    .btn:hover { background: #e65100; }
+
+    /* Cart Section */
+    .cart {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff3e0;
+      border: 2px solid #ff9800;
+      border-radius: 10px;
+    }
+    .cart h2 { margin-top: 0; }
+    .cart-items { margin: 10px 0; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 5px 0;
+      background: #fff;
+      padding: 8px;
+      border-radius: 6px;
+    }
+    .qty-controls {
+      display: flex;
+      gap: 5px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+    }
+    .qty-btn.plus { background: #4CAF50; }
+    .qty-btn.plus:hover { background: #388E3C; }
+    .qty-btn.minus { background: #f44336; }
+    .qty-btn.minus:hover { background: #d32f2f; }
+
+    .checkout-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 15px;
+      border-radius: 5px;
+      text-decoration: none;
+      color: white;
+      background: #4CAF50;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .checkout-btn.enabled { pointer-events: auto; opacity: 1; }
+    .checkout-btn:hover { background: #388E3C; }
+
+    .clear-btn {
+      background: #f44336;
+      margin-top: 10px;
+      margin-left: 10px;
+      padding: 10px 15px;
+      border-radius: 5px;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .clear-btn:hover { background: #d32f2f; }
+
+    /* Customer Info */
+    .customer-info {
+      margin-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .customer-info input,
+    .customer-info textarea {
+      padding: 8px;
+      border: 2px solid #ccc;
+      border-radius: 5px;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+    .customer-info input.invalid { border-color: red; }
+    .customer-info input.valid { border-color: green; }
+    .customer-info textarea { resize: vertical; }
+
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+    }
+
+    /* Floating Cart Button */
+    .floating-cart {
+      position: fixed;
+      bottom: 90px; /* keep above sticky checkout */
+      right: 20px;
+      background: #ff9800;
+      color: white;
+      padding: 15px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+    .floating-cart:hover { background: #e65100; }
+    .cart-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #f44336;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border-radius: 50%;
+      padding: 3px 6px;
+    }
+
+    /* Sticky Checkout (Mobile) */
+    .sticky-checkout {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #4CAF50;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      z-index: 200;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    .sticky-checkout.enabled { pointer-events: auto; opacity: 1; }
+    @media (min-width: 768px) {
+      .sticky-checkout { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="logo.jpg" alt="Crispy Bites Logo">
+  <h1>Crispy Bites</h1>
+</header>
+
+<section class="menu">
+  <!-- Menu items same as before -->
+  <!-- Nuggets -->
+  <div class="card">
+    <img src="Nuggets.jpg" alt="Nuggets">
+    <div class="card-body">
+      <h2><i class="fa-solid fa-drumstick-bite"></i> Nuggets</h2>
+      <p>Crispy golden chicken nuggets served hot and fresh.</p>
+      <label>Size:
+        <select id="nugget-size">
+          <option value="3|Small">Small RM3.00</option>
+          <option value="5|Big">Big RM5.00</option>
+        </select>
+      </label>
+      <button class="btn" onclick="addWithSize('Nuggets', 'nugget-size')">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Fries -->
+  <div class="card">
+    <img src="Fries.jpeg" alt="Fries">
+    <div class="card-body">
+      <h2><i class="fa-solid fa-burger"></i> Fries</h2>
+      <p>Golden fries with a crunchy outside and fluffy inside.</p>
+      <label>Size:
+        <select id="fries-size">
+          <option value="3|Small">Small RM3.00</option>
+          <option value="5|Big">Big RM5.00</option>
+        </select>
+      </label>
+      <button class="btn" onclick="addWithSize('Fries', 'fries-size')">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Chicken Popcorn -->
+  <div class="card">
+    <img src="Chickenpopcorn.jpeg" alt="Chicken Popcorn">
+    <div class="card-body">
+      <h2><i class="fa-solid fa-drumstick-bite"></i> Chicken Popcorn</h2>
+      <p>Bite-sized crispy chicken popcorn perfect for snacking.</p>
+      <label>Size:
+        <select id="popcorn-size">
+          <option value="4|Small">Small RM4.00</option>
+          <option value="6|Big">Big RM6.00</option>
+        </select>
+      </label>
+      <button class="btn" onclick="addWithSize('Chicken Popcorn', 'popcorn-size')">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Drinks -->
+  <div class="card">
+    <img src="SodaDrinks.jpg" alt="Soda Drinks">
+    <div class="card-body">
+      <h2><i class="fa-solid fa-glass-whiskey"></i> Soda Drinks</h2>
+      <p>Refreshing cold soda to complete your meal.</p>
+      <label>Choose:
+        <select id="drink-choice">
+          <option value="Cola">Cola</option>
+          <option value="Sprite">Sprite</option>
+          <option value="100Plus">100Plus</option>
+        </select>
+      </label>
+      <div class="price">RM 1.00</div>
+      <button class="btn" onclick="addDrink()">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Combo Set -->
+  <div class="card">
+    <img src="comboset.jpg" alt="Combo Set">
+    <div class="card-body">
+      <h2><i class="fa-solid fa-box"></i> Combo Set</h2>
+      <p>A perfect combo of Nuggets, Fries, Chicken Popcorn, and Soda Drink.</p>
+      <div class="price">RM 8.00</div>
+      <button class="btn" onclick="addToCart('Combo Set', 8)">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Sauces -->
+  <div class="card">
+    <img src="Chili.jpeg" alt="Chili Sauce">
+    <div class="card-body">
+      <h2>Chili Sauce</h2>
+      <div class="price">RM 0.50</div>
+      <button class="btn" onclick="addToCart('Chili Sauce', 0.5)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="mayo.jpg" alt="Mayonnaise">
+    <div class="card-body">
+      <h2>Mayonnaise Sauce</h2>
+      <div class="price">RM 0.50</div>
+      <button class="btn" onclick="addToCart('Mayonnaise Sauce', 0.5)">Add to Cart</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <img src="cheese.jpeg" alt="Cheese Sauce">
+    <div class="card-body">
+      <h2>Cheese Sauce</h2>
+      <div class="price">RM 0.50</div>
+      <button class="btn" onclick="addToCart('Cheese Sauce', 0.5)">Add to Cart</button>
+    </div>
+  </div>
+</section>
+
+<!-- Cart Section -->
+<section class="cart" id="cart">
+  <h2><i class="fa-solid fa-cart-shopping"></i> Your Cart</h2>
+  <div class="cart-items" id="cart-items"></div>
+  <p><strong>Total: RM <span id="cart-total">0.00</span></strong></p>
+
+  <!-- Customer Info -->
+  <div class="customer-info">
+    <input type="text" id="customer-name" placeholder="Your Name" oninput="validateInputs()" required>
+    <input type="text" id="customer-phone" placeholder="Your Phone Number" onfocus="autoFillPhone()" oninput="validateInputs()" required>
+    <textarea id="customer-remarks" placeholder="Any remarks? (e.g., No ice, extra sauce)" rows="3" oninput="renderCart()"></textarea>
+  </div>
+
+  <a href="#" id="checkout" class="checkout-btn">Checkout via WhatsApp</a>
+  <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+</section>
+
+<!-- Floating Cart Button -->
+<div class="floating-cart" onclick="scrollToCart()">
+  <i class="fa-solid fa-cart-shopping"></i>
+  <span class="cart-count" id="cart-count">0</span>
+</div>
+
+<!-- Sticky Checkout Button -->
+<a href="#" id="sticky-checkout" class="sticky-checkout">Checkout via WhatsApp</a>
+
+<footer>
+  &copy; 2025 Crispy Bites. All rights reserved.
+</footer>
+
+<script>
+  let cart = [];
+
+  function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }
+  function loadCart() {
+    let stored = localStorage.getItem("cart");
+    if (stored) cart = JSON.parse(stored);
+    renderCart();
+  }
+
+  function addToCart(item, price) {
+    price = parseFloat(price);
+    let existing = cart.find(c => c.item === item && c.price === price);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ item, price, qty: 1 });
+    }
+    renderCart();
+  }
+  function addWithSize(item, selectId) {
+    let value = document.getElementById(selectId).value.split("|");
+    let price = parseFloat(value[0]);
+    let size = value[1];
+    addToCart(`${item} (${size})`, price);
+  }
+  function addDrink() {
+    let drink = document.getElementById('drink-choice').value;
+    addToCart(`Drink (${drink})`, 1);
+  }
+
+  function renderCart() {
+    let cartItemsDiv = document.getElementById('cart-items');
+    let total = 0;
+    let itemCount = 0;
+    cartItemsDiv.innerHTML = '';
+
+    cart.forEach((c, index) => {
+      total += c.price * c.qty;
+      itemCount += c.qty;
+      cartItemsDiv.innerHTML += `
+        <div class="cart-item">
+          ${c.item} - RM ${c.price.toFixed(2)} x ${c.qty}
+          <div class="qty-controls">
+            <button class="qty-btn minus" onclick="decreaseQty(${index})">➖</button>
+            <button class="qty-btn plus" onclick="increaseQty(${index})">➕</button>
+          </div>
+        </div>`;
+    });
+
+    document.getElementById('cart-total').innerText = total.toFixed(2);
+    document.getElementById('cart-count').innerText = itemCount;
+
+    saveCart();
+    validateInputs();
+  }
+  function increaseQty(index) { cart[index].qty++; renderCart(); }
+  function decreaseQty(index) {
+    cart[index].qty--;
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    renderCart();
+  }
+  function clearCart() { cart = []; renderCart(); }
+
+  function autoFillPhone() {
+    let phoneInput = document.getElementById('customer-phone');
+    if (phoneInput.value.trim() === "") {
+      phoneInput.value = "01";
+      phoneInput.setSelectionRange(2, 2);
+    }
+  }
+
+  function validateInputs() {
+    let nameInput = document.getElementById('customer-name');
+    let phoneInput = document.getElementById('customer-phone');
+    let remarks = document.getElementById('customer-remarks').value.trim() || "None";
+
+    let name = nameInput.value.trim();
+    let phone = phoneInput.value.trim();
+
+    if (!name) {
+      nameInput.classList.add("invalid");
+      nameInput.classList.remove("valid");
+    } else {
+      nameInput.classList.add("valid");
+      nameInput.classList.remove("invalid");
+    }
+
+    let phonePattern = /^01\d{8,9}$/;
+    if (!phonePattern.test(phone)) {
+      phoneInput.classList.add("invalid");
+      phoneInput.classList.remove("valid");
+    } else {
+      phoneInput.classList.add("valid");
+      phoneInput.classList.remove("invalid");
+    }
+
+    let checkoutBtn = document.getElementById('checkout');
+    let stickyBtn = document.getElementById('sticky-checkout');
+    if (cart.length > 0 && name && phonePattern.test(phone)) {
+      checkoutBtn.classList.add("enabled");
+      stickyBtn.classList.add("enabled");
+
+      let total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      let msg = encodeURIComponent(`Hello Crispy Bites!\n\nName: ${name}\nPhone: ${phone}\nOrder:\n${cart.map(c => `- ${c.item} RM${c.price.toFixed(2)} x ${c.qty}`).join("\n")}\n\nTotal: RM${total.toFixed(2)}\n\nRemarks: ${remarks}`);
+      let url = `https://wa.me/601136869092?text=${msg}`;
+
+      checkoutBtn.href = url;
+      stickyBtn.href = url;
+    } else {
+      checkoutBtn.classList.remove("enabled");
+      stickyBtn.classList.remove("enabled");
+      checkoutBtn.href = "#";
+      stickyBtn.href = "#";
+    }
+  }
+
+  function scrollToCart() {
+    document.getElementById('cart').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  window.onload = loadCart;
+</script>
+
+</body>
+</html>
